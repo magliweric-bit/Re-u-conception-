@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de reçus</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#111}
+header.top{background:#111827;color:#fff;padding:18px 16px;text-align:center}
+header.top h1{margin:0;font-size:20px}
+header.top p{margin:4px 0 0;font-size:13px;opacity:.75}
+main{max-width:1000px;margin:0 auto;padding:14px}
+section.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{margin:0 0 12px;font-size:17px}
+h2 span{display:inline-block;background:#111827;color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:14px;margin-right:8px}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.gal{grid-template-columns:repeat(4,1fr)}}
+.tp{border:3px solid transparent;border-radius:12px;background:#f9fafb;padding:6px;cursor:pointer;text-align:center}
+.tp.sel{border-color:#111827;background:#fff}
+.tp .th{position:relative;overflow:hidden;background:#fff;border:1px solid #e5e7eb;border-radius:6px;height:190px}
+.tp .th .rc{position:absolute;top:0;left:50%;transform-origin:top left}
+.tp b{display:block;font-size:13px;margin-top:6px}
+.tp small{color:#6b7280;font-size:11px}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;font-family:inherit;background:#fff}
+fieldset{border:1px solid #e5e7eb;border-radius:10px;margin:0 0 14px;padding:12px}
+legend{font-weight:700;font-size:13px;padding:0 6px}
+.it{display:grid;grid-template-columns:1fr 60px 90px 34px;gap:6px;margin-bottom:6px}
+.it .x{background:#fee2e2;border:0;border-radius:8px;color:#b91c1c;font-size:18px}
+.btn{background:#111827;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.alt{background:#e5e7eb;color:#111}
+.btn.big{width:100%;margin-top:10px;background:#16a34a}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#pv{background:#e5e7eb;border-radius:10px;padding:10px;overflow:hidden}
+#pvw{transform-origin:top left}
+#host{position:fixed;left:-12000px;top:0}
+footer.contact{max-width:1000px;margin:0 auto;padding:6px 14px 28px;text-align:center;color:#374151;font-size:14px}
+footer.contact a{display:inline-block;margin:6px 4px 0;padding:10px 16px;border-radius:10px;background:#111827;color:#fff;text-decoration:none;font-weight:600}
+footer.contact a.wa{background:#16a34a}
+
+/* ===== REÇU ===== */
+.rc{width:794px;min-height:1123px;background:#fff;color:#222;font-family:var(--f);font-size:14px;line-height:1.45;position:relative}
+.rc .in{padding:48px}
+.rc h1{margin:0;font-size:36px;color:var(--c);letter-spacing:2px;text-transform:uppercase}
+.rc .bn{font-size:22px;font-weight:700}
+.rc .mut{color:#6b7280}
+.rc .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:30px}
+.rc .logo{max-height:70px;max-width:160px;display:block;margin-bottom:8px}
+.rc .meta{text-align:right}
+.rc .cl{margin-bottom:24px;padding:14px 16px;background:var(--t);border-left:4px solid var(--c)}
+.rc .cl small{display:block;text-transform:uppercase;font-size:11px;letter-spacing:1px;color:var(--c);font-weight:700}
+.rc table{width:100%;border-collapse:collapse}
+.rc th{background:var(--c);color:#fff;text-align:left;padding:10px;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.rc td{padding:10px;border-bottom:1px solid #e5e7eb}
+.rc .r{text-align:right}
+.rc .tt{margin:18px 0 0 auto;width:300px}
+.rc .tt div{display:flex;justify-content:space-between;padding:5px 0}
+.rc .tt .g{font-size:20px;font-weight:700;color:var(--c);border-top:2px solid var(--c);margin-top:6px;padding-top:10px}
+.rc .nt{margin-top:28px;font-size:13px}
+.rc .sg{display:flex;justify-content:space-between;margin-top:60px;font-size:13px}
+.rc .sg div{border-top:1px solid #9ca3af;width:200px;padding-top:6px;text-align:center}
+.rc .ty{text-align:center;margin-top:40px;color:var(--c);font-weight:700}
+/* bandeau */
+.rc.banner .hd{background:var(--c);color:#fff;margin:0;padding:40px 48px}
+.rc.banner h1,.rc.banner .mut{color:#fff}
+.rc.banner .bd{padding:36px 48px}
+.rc.banner .mut{opacity:.85}
+/* minimal */
+.rc.minimal h1{font-weight:300;letter-spacing:8px;font-size:30px}
+.rc.minimal th{background:none;color:#6b7280;border-bottom:2px solid var(--c);font-weight:600}
+.rc.minimal .cl{background:none;border-left:0;padding:0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;padding:14px 0}
+.rc.minimal td{border-bottom:1px solid #f1f1f1}
+/* boxed */
+.rc.boxed .in{margin:26px;padding:34px;border:4px double var(--c);min-height:1071px}
+.rc.boxed .hd{flex-direction:column;align-items:center;text-align:center;border-bottom:2px solid var(--c);padding-bottom:20px}
+.rc.boxed .meta{text-align:center}
+.rc.boxed th{background:var(--t);color:var(--c);border-top:2px solid var(--c);border-bottom:2px solid var(--c)}
+.rc.boxed .cl{border-left:0;border:1px solid var(--c)}
+/* latéral */
+.rc.side{display:grid;grid-template-columns:240px 1fr}
+.rc.side .sb{background:var(--c);color:#fff;padding:40px 24px}
+.rc.side .sb h1{color:#fff;font-size:30px;margin:26px 0 6px}
+.rc.side .sb .mut{color:#fff;opacity:.8}
+.rc.side .sb hr{border:0;border-top:1px solid rgba(255,255,255,.4);margin:20px 0}
+.rc.side .sb small{text-transform:uppercase;font-size:11px;letter-spacing:1px;opacity:.8}
+.rc.side .mn{padding:44px 36px}
+.rc.side .tt{width:100%}
+/* pied */
+.rc.foot .hd{border-bottom:3px solid var(--c);padding-bottom:18px}
+.rc.foot th{background:var(--t);color:var(--c)}
+.rc.foot .tt .g{background:var(--c);color:#fff;padding:12px;border:0;margin-top:10px}
+/* ticket */
+.rc.ticket{width:320px;min-height:0;font-family:'Courier New',monospace;font-size:13px;padding:0}
+.rc.ticket .in{padding:20px 18px}
+.rc.ticket .hd{flex-direction:column;align-items:center;text-align:center;gap:4px;margin-bottom:12px;border-bottom:2px dashed var(--c);padding-bottom:12px}
+.rc.ticket .meta{text-align:center}
+.rc.ticket h1{font-size:20px;letter-spacing:3px}
+.rc.ticket .cl{background:none;border:0;padding:0 0 10px;border-bottom:2px dashed var(--c)}
+.rc.ticket th{background:none;color:var(--c);border-bottom:1px dashed var(--c);padding:6px 2px}
+.rc.ticket td{padding:6px 2px;border-bottom:1px dotted #bbb}
+.rc.ticket .tt{width:100%}
+.rc.ticket .tt .g{border-top:2px dashed var(--c)}
+.rc.ticket .sg{display:none}
+.rc.ticket .ty{margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top"><h1>🧾 Générateur de reçus</h1><p>Choisissez un modèle, remplissez, téléchargez le PDF</p></header>
+<main>
+<section class="card"><h2><span>1</span>Choisir une mise en forme</h2><div class="gal" id="gal"></div></section>
+
+<section class="card"><h2><span>2</span>Informations</h2>
+<fieldset><legend>Votre entreprise</legend><div class="grid2">
+<div><label>Nom de l'entreprise</label><input id="bn" placeholder="Ex : Ma Boutique"></div>
+<div><label>Téléphone</label><input id="bp" placeholder="+228 ..."></div>
+<div><label>Adresse</label><input id="ba" placeholder="Lomé, Togo"></div>
+<div><label>Email / mention (optionnel)</label><input id="be"></div>
+<div><label>Logo (optionnel)</label><input id="bl" type="file" accept="image/*"></div>
+</div></fieldset>
+<fieldset><legend>Reçu</legend><div class="grid2">
+<div><label>N° du reçu</label><input id="rn"></div>
+<div><label>Date</label><input id="rd" type="date"></div>
+<div><label>Mode de paiement</label><select id="pm"><option>Espèces</option><option>Mobile Money (Flooz / TMoney)</option><option>Virement bancaire</option><option>Chèque</option><option>Carte bancaire</option></select></div>
+<div><label>Devise</label><select id="cu"><option>FCFA</option><option>€</option><option>$</option><option>GNF</option><option>MAD</option></select></div>
+</div></fieldset>
+<fieldset><legend>Client</legend><div class="grid2">
+<div><label>Nom du client</label><input id="cn" placeholder="Nom et prénoms"></div>
+<div><label>Téléphone</label><input id="cp"></div>
+<div style="grid-column:1/-1"><label>Adresse (optionnel)</label><input id="ca"></div>
+</div></fieldset>
+<fieldset><legend>Articles achetés</legend>
+<div id="items"></div>
+<button class="btn alt" id="add" type="button">+ Ajouter un article</button>
+</fieldset>
+<fieldset><legend>Montants</legend><div class="grid2">
+<div><label>Remise (montant)</label><input id="ds" type="number" min="0" value="0"></div>
+<div><label>TVA (%)</label><input id="tx" type="number" min="0" value="0"></div>
+<div><label>Montant déjà versé (acompte)</label><input id="ac" type="number" min="0" value="0"></div>
+<div><label>Note / mention (optionnel)</label><input id="nt" placeholder="Ex : Les articles vendus ne sont ni repris ni échangés"></div>
+</div></fieldset>
+</section>
+
+<section class="card"><h2><span>3</span>Aperçu et téléchargement</h2>
+<div id="pv"><div id="pvw"></div></div>
+<button class="btn big" id="dl" type="button">⬇ Télécharger le reçu en PDF</button>
+<div class="row" style="margin-top:8px"><button class="btn alt" id="pr" type="button">🖨 Imprimer</button></div>
+</section>
+</main>
+<footer class="contact"><div>Une question ou besoin d'aide ? Contactez-moi</div><a class="wa" href="https://wa.me/22893808038" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:+22893808038">📞 +228 93 80 80 38</a></footer>
+<div id="host"></div>
+
+<script>
+var T=[
+{n:'Classique Bleu',l:'classic',c:'#1d4ed8',f:'Arial,Helvetica,sans-serif'},
+{n:'Élégant Bordeaux',l:'boxed',c:'#7f1d1d',f:'Georgia,serif'},
+{n:'Bandeau Vert',l:'banner',c:'#15803d',f:'Arial,Helvetica,sans-serif'},
+{n:'Minimal Noir',l:'minimal',c:'#111827',f:'Helvetica,Arial,sans-serif'},
+{n:'Ticket de caisse',l:'ticket',c:'#111111',f:'monospace'},
+{n:'Latéral Orange',l:'side',c:'#ea580c',f:'Arial,Helvetica,sans-serif'},
+{n:'Bandeau Violet',l:'banner',c:'#6d28d9',f:'Georgia,serif'},
+{n:'Classique Turquoise',l:'classic',c:'#0f766e',f:'Verdana,Arial,sans-serif'},
+{n:'Minimal Rose',l:'minimal',c:'#db2777',f:'Arial,Helvetica,sans-serif'},
+{n:'Cadre Doré',l:'boxed',c:'#a16207',f:'Georgia,serif'},
+{n:'Latéral Marine',l:'side',c:'#0c4a6e',f:'Verdana,Arial,sans-serif'},
+{n:'Pied Rouge',l:'foot',c:'#dc2626',f:'Arial,Helvetica,sans-serif'},
+{n:'Pied Anthracite',l:'foot',c:'#374151',f:'Helvetica,Arial,sans-serif'},
+{n:'Ticket Bleu',l:'ticket',c:'#1d4ed8',f:'monospace'},
+{n:'Bandeau Ambre',l:'banner',c:'#b45309',f:'Arial,Helvetica,sans-serif'},
+{n:'Pied Vert Togo',l:'foot',c:'#006a4e',f:'Georgia,serif'}
+];
+var LN={classic:'Classique',banner:'Bandeau',minimal:'Minimal',boxed:'Cadre',side:'Latéral',foot:'Pied coloré',ticket:'Ticket'};
+var sel=0,logo='';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function tint(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return 'rgb('+Math.round(r+(255-r)*.9)+','+Math.round(g+(255-g)*.9)+','+Math.round(b+(255-b)*.9)+')'}
+function money(n,cu){return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(n).replace(/[\u202f\u00a0]/g,' ')+' '+cu}
+
+var SAMPLE={bn:'Ma Boutique',bp:'+228 90 00 00 00',ba:'Lomé, Togo',be:'',rn:'REC-0001',rd:'',pm:'Espèces',cu:'FCFA',cn:'Nom du client',cp:'+228 91 00 00 00',ca:'',ds:0,tx:0,ac:0,nt:'Merci pour votre confiance.',items:[{d:'Article exemple',q:2,p:5000},{d:'Service de livraison',q:1,p:1500}]};
+
+function data(){
+ var its=[].slice.call(document.querySelectorAll('.it')).map(function(r){var i=r.querySelectorAll('input');return{d:i[0].value,q:+i[1].value||0,p:+i[2].value||0}}).filter(function(x){return x.d||x.p});
+ return{bn:$('bn').value,bp:$('bp').value,ba:$('ba').value,be:$('be').value,rn:$('rn').value,rd:$('rd').value,pm:$('pm').value,cu:$('cu').value,cn:$('cn').value,cp:$('cp').value,ca:$('ca').value,ds:+$('ds').value||0,tx:+$('tx').value||0,ac:+$('ac').value||0,nt:$('nt').value,items:its};
+}
+function fdate(v){if(!v)return '';var p=v.split('-');return p.length==3?p[2]+'/'+p[1]+'/'+p[0]:v}
+
+function receipt(d,t,isSample){
+ var cu=d.cu,sub=0,rows='';
+ d.items.forEach(function(i){var tot=i.q*i.p;sub+=tot;rows+='<tr><td>'+esc(i.d)+'</td><td class="r">'+i.q+'</td><td class="r">'+money(i.p,cu)+'</td><td class="r">'+money(tot,cu)+'</td></tr>'});
+ var after=Math.max(0,sub-d.ds),tax=after*d.tx/100,total=after+tax,rest=Math.max(0,total-d.ac);
+ var tt='<div class="tt"><div><span>Sous-total</span><span>'+money(sub,cu)+'</span></div>'+
+  (d.ds?'<div><span>Remise</span><span>- '+money(d.ds,cu)+'</span></div>':'')+
+  (d.tx?'<div><span>TVA ('+d.tx+'%)</span><span>'+money(tax,cu)+'</span></div>':'')+
+  '<div class="g"><span>TOTAL</span><span>'+money(total,cu)+'</span></div>'+
+  (d.ac?'<div><span>Déjà versé</span><span>'+money(d.ac,cu)+'</span></div><div><span><b>Reste à payer</b></span><span><b>'+money(rest,cu)+'</b></span></div>':'')+'</div>';
+ var date=fdate(d.rd)||fdate(new Date().toISOString().slice(0,10));
+ var lg=logo&&!isSample?'<img class="logo" src="'+logo+'">':'';
+ var biz=lg+'<div class="bn">'+esc(d.bn||'Votre entreprise')+'</div><div class="mut">'+esc(d.ba)+(d.ba&&d.bp?'<br>':'')+esc(d.bp)+(d.be?'<br>'+esc(d.be):'')+'</div>';
+ var meta='<h1>Reçu</h1><div class="mut">N° '+esc(d.rn||'—')+'<br>Date : '+date+'<br>Paiement : '+esc(d.pm)+'</div>';
+ var cl='<div class="cl"><small>Reçu de / Client</small><b>'+esc(d.cn||'—')+'</b>'+(d.cp?'<br>'+esc(d.cp):'')+(d.ca?'<br>'+esc(d.ca):'')+'</div>';
+ var tb='<table><thead><tr><th>Désignation</th><th class="r">Qté</th><th class="r">Prix unit.</th><th class="r">Montant</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ var ft=(d.nt?'<div class="nt">'+esc(d.nt)+'</div>':'')+'<div class="sg"><div>Le client</div><div>Le vendeur</div></div><div class="ty">Merci de votre confiance !</div>';
+ var st='style="--c:'+t.c+';--t:'+tint(t.c)+';--f:'+t.f+'"';
+ var h;
+ if(t.l=='side') h='<div class="rc side" '+st+'><div class="sb">'+biz+'<h1>REÇU</h1><div class="mut">N° '+esc(d.rn||'—')+'<br>'+date+'</div><hr><small>Client</small><br><b>'+esc(d.cn||'—')+'</b>'+(d.cp?'<br>'+esc(d.cp):'')+(d.ca?'<br>'+esc(d.ca):'')+'<hr><small>Paiement</small><br>'+esc(d.pm)+'</div><div class="mn">'+tb+tt+ft+'</div></div>';
+ else if(t.l=='banner') h='<div class="rc banner" '+st+'><div class="hd"><div>'+biz+'</div><div class="meta">'+meta+'</div></div><div class="bd">'+cl+tb+tt+ft+'</div></div>';
+ else h='<div class="rc '+t.l+'" '+st+'><div class="in"><div class="hd"><div>'+biz+'</div><div class="meta">'+meta+'</div></div>'+cl+tb+tt+ft+'</div></div>';
+ return h;
+}
+
+function buildGallery(){
+ var g=$('gal');g.innerHTML='';
+ T.forEach(function(t,i){
+  var el=document.createElement('div');el.className='tp'+(i==sel?' sel':'');
+  var th=document.createElement('div');th.className='th';th.innerHTML=receipt(SAMPLE,t,true);
+  el.appendChild(th);el.insertAdjacentHTML('beforeend','<b>'+(i+1)+'. '+t.n+'</b><small>'+LN[t.l]+'</small>');
+  el.onclick=function(){sel=i;buildGallery();preview();try{localStorage.setItem('rc_sel',i)}catch(e){}};
+  g.appendChild(el);
+ });
+ requestAnimationFrame(scaleThumbs);
+}
+function scaleThumbs(){
+ document.querySelectorAll('.tp .th').forEach(function(th){
+  var r=th.querySelector('.rc'),w=r.offsetWidth,s=Math.min((th.clientWidth-2)/w,(th.clientHeight)/Math.min(r.offsetHeight,1123));
+  if(r.classList.contains('ticket')){s=th.clientWidth/w*0.8}
+  r.style.transform='scale('+s+') translateX(-50%)';r.style.transformOrigin='top left';r.style.left='50%';
+  r.style.marginLeft='0';
+  r.style.transform='translateX(-'+(w*s/2)+'px) scale('+s+')';r.style.left='50%';
+ });
+}
+function preview(){
+ var t=T[sel],h=receipt(data(),t,false);
+ $('pvw').innerHTML=h;
+ var r=$('pvw').firstChild,box=$('pv'),w=r.offsetWidth,s=Math.min(1,(box.clientWidth-20)/w);
+ $('pvw').style.transform='scale('+s+')';$('pvw').style.width=w+'px';
+ box.style.height=(r.offsetHeight*s+20)+'px';
+}
+function addItem(d,q,p){
+ var r=document.createElement('div');r.className='it';
+ r.innerHTML='<input placeholder="Désignation" value="'+esc(d||'')+'"><input type="number" min="0" placeholder="Qté" value="'+(q||1)+'"><input type="number" min="0" placeholder="Prix" value="'+(p||'')+'"><button type="button" class="x">×</button>';
+ r.querySelector('.x').onclick=function(){r.remove();preview()};
+ r.addEventListener('input',preview);$('items').appendChild(r);
+}
+function pdfName(){var d=data();return 'recu-'+((d.rn||'sans-numero').replace(/[^\w-]+/g,'_'))+'.pdf'}
+$('dl').onclick=function(){
+ var t=T[sel],host=$('host');host.innerHTML=receipt(data(),t,false);
+ var el=host.firstChild,w=el.offsetWidth,h=t.l=='ticket'?el.offsetHeight:1123;
+ if(!window.html2pdf){alert("Le module PDF n'a pas pu se charger (connexion requise). Utilisez « Imprimer » puis « Enregistrer en PDF ».");return}
+ $('dl').textContent='Création du PDF…';
+ html2pdf().set({margin:0,filename:pdfName(),image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'px',format:[w,h],orientation:'portrait',hotfixes:['px_scaling']}}).from(el).save().then(function(){$('dl').textContent='⬇ Télécharger le reçu en PDF';host.innerHTML=''}).catch(function(){$('dl').textContent='⬇ Télécharger le reçu en PDF'});
+};
+$('pr').onclick=function(){
+ var w=window.open('','_blank');if(!w)return;
+ var css=document.querySelector('style').textContent;
+ w.document.write('<html><head><title>Reçu</title><style>'+css+'body{background:#fff}@page{size:A4;margin:0}</style></head><body>'+receipt(data(),T[sel],false)+'</body></html>');
+ w.document.close();setTimeout(function(){w.print()},400);
+};
+$('add').onclick=function(){addItem()};
+$('bl').onchange=function(e){var f=e.target.files[0];if(!f){logo='';preview();return}var r=new FileReader();r.onload=function(){logo=r.result;preview()};r.readAsDataURL(f)};
+['bn','bp','ba','be','rn','rd','pm','cu','cn','cp','ca','ds','tx','ac','nt'].forEach(function(i){$(i).addEventListener('input',function(){preview();save()})});
+function save(){try{var d=data();localStorage.setItem('rc_biz',JSON.stringify({bn:d.bn,bp:d.bp,ba:d.ba,be:d.be,cu:d.cu,nt:d.nt}))}catch(e){}}
+(function init(){
+ $('rd').value=new Date().toISOString().slice(0,10);
+ $('rn').value='REC-'+String(Math.floor(Math.random()*9000)+1000);
+ try{var b=JSON.parse(localStorage.getItem('rc_biz')||'null');if(b)for(var k in b)if($(k)&&b[k])$(k).value=b[k];var s=localStorage.getItem('rc_sel');if(s!==null&&T[+s])sel=+s}catch(e){}
+ addItem('',1,'');
+ buildGallery();preview();
+ window.addEventListener('resize',function(){scaleThumbs();preview()});
+})();
+</script>
+</body>
+</html>
